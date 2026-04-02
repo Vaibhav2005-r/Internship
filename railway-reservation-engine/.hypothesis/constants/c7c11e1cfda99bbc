@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/routes/admin_routes.py
+# hypothesis_version: 6.151.10
+
+[400, '/admin', '/dashboard', '/reports/bookings', '/reports/occupancy', '/reports/revenue', '/routes', '/schedules', '/stations', '/trains', 'GET', 'POST', 'Station deleted.', '[]', 'admin', 'admin.manage_routes', 'admin.manage_stops', 'admin.manage_trains', 'admin/dashboard.html', 'admin/routes.html', 'admin/schedules.html', 'admin/stations.html', 'admin/trains.html', 'arrival_offset', 'bookings_today', 'city', 'class_id', 'coach_classes', 'code', 'date_from', 'date_to', 'departure_date', 'departure_offset', 'departure_time', 'distance_km', 'error', 'message', 'name', 'origin_id', 'revenue_today', 'route_id', 'route_name', 'stop_id', 'stops', 'success', 'terminal_id', 'total_passengers', 'total_trains', 'train_id', 'train_name', 'train_number']

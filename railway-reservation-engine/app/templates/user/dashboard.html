@@ -1,0 +1,59 @@
+{% extends "layouts/base.html" %}
+{% block title %}My Bookings — Railway Engine{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-person-lines-fill me-2"></i>My Bookings</h4>
+
+{% if bookings %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>PNR</th>
+        <th>Train</th>
+        <th>From → To</th>
+        <th>Date</th>
+        <th>Class</th>
+        <th>Fare</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td><strong>{{ b.pnr }}</strong></td>
+        <td>{{ b.train_number }}<br><small class="text-muted">{{ b.train_name }}</small></td>
+        <td>{{ b.source_station }} → {{ b.dest_station }}</td>
+        <td>{{ b.departure_date }}<br><small class="text-muted">{{ b.departure_time }}</small></td>
+        <td><span class="badge bg-secondary">{{ b.class_name }}</span></td>
+        <td>₹{{ "%.2f"|format(b.total_fare|float) }}</td>
+        <td>
+          <span class="badge {% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Waitlisted' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+            {{ b.status }}
+          </span>
+        </td>
+        <td>
+          <a href="/booking/{{ b.pnr }}" class="btn btn-sm btn-outline-primary me-1">
+            <i class="bi bi-eye"></i>
+          </a>
+          {% if b.status != 'Cancelled' %}
+          <form method="post" action="/cancel/{{ b.booking_id }}" class="d-inline"
+                onsubmit="return confirm('Cancel this booking?')">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-x-circle"></i>
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+  <i class="bi bi-info-circle me-2"></i>You have no bookings yet.
+  <a href="/" class="alert-link">Search for trains</a> to get started.
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "layouts/base.html" %}
+{% block title %}Search Results — Railway Engine{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-train-front me-2"></i>Search Results</h4>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" action="/search">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">From</label>
+          <select name="source_station_id" class="form-select" required>
+            <option value="">Select station</option>
+            {% for s in stations %}
+              <option value="{{ s.station_id }}" {% if request.args.get('source_station_id')|int == s.station_id %}selected{% endif %}>
+                {{ s.station_name }} ({{ s.station_code }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">To</label>
+          <select name="dest_station_id" class="form-select" required>
+            <option value="">Select station</option>
+            {% for s in stations %}
+              <option value="{{ s.station_id }}" {% if request.args.get('dest_station_id')|int == s.station_id %}selected{% endif %}>
+                {{ s.station_name }} ({{ s.station_code }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Date</label>
+          <input type="date" name="travel_date" class="form-control"
+                 value="{{ request.args.get('travel_date', '') }}" required>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if searched %}
+  {% if results %}
+    {% set ns = namespace(last_train='') %}
+    {% for r in results %}
+      {% if r.train_number != ns.last_train %}
+        {% if not loop.first %}</tbody></table></div>{% endif %}
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-primary text-white">
+            <strong>{{ r.train_number }} — {{ r.train_name }}</strong>
+            <span class="float-end">
+              <i class="bi bi-clock me-1"></i>{{ r.departure_time }} on {{ r.departure_date }}
+              &nbsp;|&nbsp; Duration: {{ r.journey_duration }} min
+            </span>
+          </div>
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Class</th>
+                <th>Available Seats</th>
+                <th>Fare (approx)</th>
+                <th></th>
+              </tr>
+            </thead>
+        <tbody>
+        {% set ns.last_train = r.train_number %}
+      {% endif %}
+      <tr>
+        <td><span class="badge bg-secondary">{{ r.class_name }}</span></td>
+        <td>
+          {% if r.available_seats > 0 %}
+            <span class="text-success fw-semibold">{{ r.available_seats }} available</span>
+          {% else %}
+            <span class="text-danger">Waitlist</span>
+          {% endif %}
+        </td>
+        <td>₹{{ "%.2f"|format(r.fare) }}</td>
+        <td>
+          <a href="/trains/{{ r.schedule_id }}/seats?class_id={{ r.class_id }}&source_stop_id={{ r.source_stop_id }}&dest_stop_id={{ r.dest_stop_id }}"
+             class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-cursor-fill me-1"></i>Select Seats
+          </a>
+        </td>
+      </tr>
+    {% endfor %}
+    {% if results %}</tbody></table></div>{% endif %}
+  {% else %}
+    <div class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle me-2"></i>No trains available for the selected route and date.
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

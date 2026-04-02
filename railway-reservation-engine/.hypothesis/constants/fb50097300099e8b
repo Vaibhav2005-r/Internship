@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/services/availability_engine.py
+# hypothesis_version: 6.151.10
+
+['0.00', 'calculate_fare.sql', 'class_id', 'dest_station_id', 'dest_stop_id', 'schedule_id', 'search_trains.sql', 'seat_map.sql', 'source_station_id', 'source_stop_id', 'travel_date']

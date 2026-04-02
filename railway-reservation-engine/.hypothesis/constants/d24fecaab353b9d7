@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/routes/user_routes.py
+# hypothesis_version: 6.151.10
+
+[400, '/', '/api/trains/search', '/book', '/booking/<pnr>', '/dashboard', '/pnr', '/search', 'Available', 'Booking not found.', 'GET', 'Missing parameters', 'POST', 'age', 'class_id', 'danger', 'dest_station_id', 'dest_stop_id', 'error', 'gender', 'passenger_age', 'passenger_gender', 'passenger_name', 'pnr', 'schedule_id', 'seat_ids', 'seat_status', 'source_station_id', 'source_stop_id', 'success', 'travel_date', 'user', 'user.home', 'user.user_dashboard', 'user/dashboard.html', 'user/home.html', 'user/pnr_status.html', 'user/seat_map.html', 'user_id', 'warning']

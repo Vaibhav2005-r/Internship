@@ -1,0 +1,15 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h2>Manage Trains</h2>
+<form method="POST">
+  <input name="train_number" placeholder="Train Number" required>
+  <input name="train_name" placeholder="Train Name" required>
+  <input name="route_id" placeholder="Route ID" required>
+  <button type="submit">Add Train</button>
+</form>
+<ul>
+{% for t in trains %}
+  <li>{{ t.train_number }} — {{ t.train_name }} ({{ t.route_name }})</li>
+{% endfor %}
+</ul>
+{% endblock %}

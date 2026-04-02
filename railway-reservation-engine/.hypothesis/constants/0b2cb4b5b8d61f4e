@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/services/admin_service.py
+# hypothesis_version: 6.151.10
+
+['A', 'AC_2Tier', 'AC_3Tier', 'B', 'F', 'First_Class', 'S', 'Sleeper', 'X', 'arrival_offset', 'arrival_offset_min', 'city', 'class_id', 'class_name', 'code', 'departure_date', 'departure_offset', 'departure_offset_min', 'departure_time', 'distance_km', 'fare_per_km', 'name', 'origin_id', 'route_id', 'schedule_id', 'seat_number', 'sid', 'station_id', 'stop_id', 'stop_sequence', 'terminal_id', 'total_seats', 'train_id', 'train_name', 'train_number']

@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/routes/auth_routes.py
+# hypothesis_version: 6.151.10
+
+[400, 401, '/auth', '/login', '/logout', '/register', 'auth', 'auth.login_page', 'auth/login.html', 'auth/register.html', 'danger', 'email', 'full_name', 'info', 'password', 'phone', 'role', 'success', 'user.home', 'user_id']

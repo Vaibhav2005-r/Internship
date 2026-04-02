@@ -1,0 +1,66 @@
+{% extends "layouts/base.html" %}
+{% block title %}Search Trains — Railway Engine{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h3 class="mb-4 text-primary"><i class="bi bi-search me-2"></i>Search Trains</h3>
+        <form id="searchForm" method="get" action="/search">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">From</label>
+              <select name="source_station_id" class="form-select" required>
+                <option value="">Select departure station</option>
+                {% for s in stations %}
+                  <option value="{{ s.station_id }}">{{ s.station_name }} ({{ s.station_code }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">To</label>
+              <select name="dest_station_id" class="form-select" required>
+                <option value="">Select arrival station</option>
+                {% for s in stations %}
+                  <option value="{{ s.station_id }}">{{ s.station_name }} ({{ s.station_code }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-semibold">Date</label>
+              <input type="date" name="travel_date" class="form-control" required
+                     min="{{ '' }}" value="">
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-search me-1"></i>Search
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="row mt-4 text-center">
+      <div class="col-md-4">
+        <div class="card border-0 bg-light p-3">
+          <i class="bi bi-ticket-perforated-fill text-primary fs-2"></i>
+          <p class="mt-2 mb-0 fw-semibold">Book Tickets</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 bg-light p-3">
+          <i class="bi bi-clock-history text-success fs-2"></i>
+          <p class="mt-2 mb-0 fw-semibold">Check PNR Status</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 bg-light p-3">
+          <i class="bi bi-x-circle-fill text-danger fs-2"></i>
+          <p class="mt-2 mb-0 fw-semibold">Cancel Booking</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

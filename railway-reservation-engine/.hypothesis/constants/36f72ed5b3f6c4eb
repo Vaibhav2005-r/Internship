@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/services/cancellation_service.py
+# hypothesis_version: 6.151.10
+
+['Cancelled', 'booking_id', 'class_id', 'departure_date', 'departure_time', 'promoted_booking_id', 'refund_amount', 'schedule_id', 'seat_id', 'status', 'user_id']

@@ -1,0 +1,96 @@
+{% extends "layouts/base.html" %}
+{% block title %}Book Ticket — Railway Engine{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-ticket-perforated me-2"></i>Passenger Details</h4>
+
+{% if info %}
+<div class="card bg-light mb-4">
+  <div class="card-body">
+    <strong>{{ info.train_number }} — {{ info.train_name }}</strong> &nbsp;|&nbsp;
+    Class: <span class="badge bg-secondary">{{ info.class_name }}</span> &nbsp;|&nbsp;
+    Date: {{ info.departure_date }} at {{ info.departure_time }}
+  </div>
+</div>
+{% endif %}
+
+<form method="post" action="/book" id="bookingForm">
+  <input type="hidden" name="schedule_id" value="{{ schedule_id }}">
+  <input type="hidden" name="class_id" value="{{ class_id }}">
+
+  {# source/dest stop IDs — passed via query params from seat map #}
+  <input type="hidden" name="source_stop_id" value="{{ request.args.get('source_stop_id', '') }}">
+  <input type="hidden" name="dest_stop_id" value="{{ request.args.get('dest_stop_id', '') }}">
+
+  {# seat IDs selected on previous page #}
+  {% for sid in request.args.getlist('seat_ids') %}
+    <input type="hidden" name="seat_ids" value="{{ sid }}">
+  {% endfor %}
+
+  <div id="passengersContainer">
+    <div class="card mb-3 passenger-card">
+      <div class="card-header">Passenger 1</div>
+      <div class="card-body row g-3">
+        <div class="col-md-5">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="passenger_name" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Age</label>
+          <input type="number" name="passenger_age" class="form-control" min="1" max="120" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Gender</label>
+          <select name="passenger_gender" class="form-select" required>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-outline-secondary btn-sm mb-3" onclick="addPassenger()">
+    <i class="bi bi-plus-circle me-1"></i>Add Passenger
+  </button>
+
+  <div class="d-flex gap-2 mt-2">
+    <button type="submit" class="btn btn-success px-4">
+      <i class="bi bi-check-circle me-1"></i>Confirm Booking
+    </button>
+    <a href="/" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  let count = 1;
+  function addPassenger() {
+    count++;
+    const container = document.getElementById('passengersContainer');
+    const div = document.createElement('div');
+    div.className = 'card mb-3 passenger-card';
+    div.innerHTML = `
+      <div class="card-header">Passenger ${count}</div>
+      <div class="card-body row g-3">
+        <div class="col-md-5">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="passenger_name" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Age</label>
+          <input type="number" name="passenger_age" class="form-control" min="1" max="120" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Gender</label>
+          <select name="passenger_gender" class="form-select" required>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>`;
+    container.appendChild(div);
+  }
+</script>
+{% endblock %}

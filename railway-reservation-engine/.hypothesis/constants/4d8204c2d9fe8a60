@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/utils/decorators.py
+# hypothesis_version: 6.151.10
+
+[403, 'admin', 'auth.login_page', 'danger', 'role', 'user_id', 'warning']

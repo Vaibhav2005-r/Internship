@@ -1,0 +1,17 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h2>Manage Routes</h2>
+<form method="POST">
+  <input name="route_name" placeholder="Route Name" required>
+  <input name="origin_id" placeholder="Origin Station ID" required>
+  <input name="terminal_id" placeholder="Terminal Station ID" required>
+  <button type="submit">Add Route</button>
+</form>
+<ul>
+{% for r in routes %}
+  <li>{{ r.route_name }} ({{ r.origin_name }} → {{ r.terminal_name }})
+    <a href="/admin/routes/{{ r.route_id }}/stops">Edit Stops</a>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

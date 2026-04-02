@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% block title %}PNR Status — Railway Engine{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-ticket-perforated me-2"></i>Check PNR Status</h5>
+        <form method="post" action="/pnr">
+          <div class="input-group">
+            <input type="text" name="pnr" class="form-control" placeholder="Enter PNR number"
+                   maxlength="10" style="text-transform:uppercase" required
+                   value="{{ booking.pnr if booking else '' }}">
+            <button type="submit" class="btn btn-primary">Check</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if booking %}
+    <div class="card shadow border-0">
+      <div class="card-header bg-primary text-white">
+        PNR: <strong>{{ booking.pnr }}</strong>
+        <span class="float-end badge {% if booking.status == 'Confirmed' %}bg-success{% elif booking.status == 'Waitlisted' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+          {{ booking.status }}
+        </span>
+      </div>
+      <div class="card-body">
+        <p><strong>Train:</strong> {{ booking.train_number }} — {{ booking.train_name }}</p>
+        <p><strong>Date:</strong> {{ booking.departure_date }} at {{ booking.departure_time }}</p>
+        <p><strong>From:</strong> {{ booking.source_station }} &rarr; <strong>To:</strong> {{ booking.dest_station }}</p>
+        <p><strong>Class:</strong> <span class="badge bg-secondary">{{ booking.class_name }}</span></p>
+        <p><strong>Fare:</strong> ₹{{ "%.2f"|format(booking.total_fare|float) }}</p>
+
+        <h6 class="mt-3">Passengers</h6>
+        <table class="table table-sm table-bordered">
+          <thead class="table-light">
+            <tr><th>#</th><th>Name</th><th>Age</th><th>Gender</th></tr>
+          </thead>
+          <tbody>
+            {% for p in booking.passengers %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ p.passenger_name }}</td>
+              <td>{{ p.age }}</td>
+              <td>{{ p.gender }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if booking.seats %}
+        <p><strong>Seats:</strong>
+          {% for s in booking.seats %}{{ s.seat_number }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

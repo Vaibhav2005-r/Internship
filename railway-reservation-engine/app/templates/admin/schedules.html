@@ -1,0 +1,21 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h2>Manage Schedules</h2>
+<form method="POST">
+  <input name="train_id" placeholder="Train ID" required>
+  <input name="departure_date" type="date" required>
+  <input name="departure_time" type="time" required>
+  <button type="submit">Add Schedule</button>
+</form>
+<ul>
+{% for s in schedules %}
+  <li>{{ s.train_number }} — {{ s.departure_date }} {{ s.departure_time }} [{{ s.status }}]
+    {% if s.status == 'Active' %}
+    <form method="POST" action="/admin/schedules/{{ s.schedule_id }}/cancel" style="display:inline">
+      <button type="submit">Cancel</button>
+    </form>
+    {% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

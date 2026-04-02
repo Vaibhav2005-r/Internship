@@ -1,0 +1,4 @@
+# file: /Users/vaibhav/Internship/railway-reservation-engine/app/services/booking_service.py
+# hypothesis_version: 6.151.10
+
+['Confirmed', 'Waitlisted', 'age', 'booking_id', 'class_id', 'confirmed_count', 'dest_stop_id', 'gender', 'passenger_name', 'passengers', 'pnr', 'schedule_id', 'seat_id', 'seats', 'source_stop_id', 'status', 'total_fare', 'total_seats', 'user_id', 'waitlist_position']

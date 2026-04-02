@@ -1,0 +1,83 @@
+{% extends "layouts/base.html" %}
+{% block title %}Select Seats — Railway Engine{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-grid-3x3-gap me-2"></i>Select Your Seats</h4>
+
+<div class="mb-3">
+  <span class="badge bg-success me-2">Available</span>
+  <span class="badge bg-danger me-2">Booked</span>
+  <span class="badge bg-warning text-dark me-2">Waitlisted</span>
+  <span class="badge bg-primary me-2">Selected</span>
+</div>
+
+<form method="get" action="/book/{{ schedule_id }}/{{ class_id }}" id="seatForm">
+  <div class="seat-grid mb-4">
+    {% for seat in seats %}
+      {% if seat.seat_status == 'Available' %}
+        <button type="button"
+                class="seat-btn available"
+                data-seat-id="{{ seat.seat_id }}"
+                onclick="toggleSeat(this, {{ seat.seat_id }})">
+          {{ seat.seat_number }}
+        </button>
+      {% elif seat.seat_status == 'Booked' %}
+        <button type="button" class="seat-btn booked" disabled>{{ seat.seat_number }}</button>
+      {% else %}
+        <button type="button" class="seat-btn waitlisted" disabled>{{ seat.seat_number }}</button>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div id="selectedInfo" class="alert alert-info d-none">
+    <strong>Selected seats:</strong> <span id="selectedList">None</span>
+  </div>
+
+  <a href="/book/{{ schedule_id }}/{{ class_id }}" id="proceedBtn"
+     class="btn btn-primary d-none">
+    <i class="bi bi-arrow-right-circle me-1"></i>Proceed to Book
+  </a>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  const selected = new Set();
+
+  function toggleSeat(btn, seatId) {
+    if (selected.has(seatId)) {
+      selected.delete(seatId);
+      btn.classList.remove('selected');
+      btn.classList.add('available');
+    } else {
+      selected.add(seatId);
+      btn.classList.remove('available');
+      btn.classList.add('selected');
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    const info = document.getElementById('selectedInfo');
+    const list = document.getElementById('selectedList');
+    const btn = document.getElementById('proceedBtn');
+    if (selected.size > 0) {
+      info.classList.remove('d-none');
+      btn.classList.remove('d-none');
+      list.textContent = [...selected].join(', ');
+      // Build URL with seat_ids
+      const urlParams = new URLSearchParams(window.location.search);
+      const sourceStopId = urlParams.get('source_stop_id') || "";
+      const destStopId = urlParams.get('dest_stop_id') || "";
+      
+      const params = new URLSearchParams();
+      if (sourceStopId) params.append('source_stop_id', sourceStopId);
+      if (destStopId) params.append('dest_stop_id', destStopId);
+      selected.forEach(id => params.append('seat_ids', id));
+      
+      btn.href = `/book/{{ schedule_id }}/{{ class_id }}?${params.toString()}`;
+    } else {
+      info.classList.add('d-none');
+      btn.classList.add('d-none');
+    }
+  }
+</script>
+{% endblock %}

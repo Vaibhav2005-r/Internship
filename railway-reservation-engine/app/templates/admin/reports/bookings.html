@@ -1,0 +1,71 @@
+{% extends "layouts/base.html" %}
+{% block title %}Booking Report — Administration{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-file-earmark-text me-2"></i>Booking Report</h4>
+<form method="GET" class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label>Train</label>
+        <select name="train_id" class="form-select">
+          <option value="">All Trains</option>
+          {% for t in trains %}
+          <option value="{{ t.train_id }}" {% if train_id == t.train_id %}selected{% endif %}>{{ t.train_number }} - {{ t.train_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label>Date From</label>
+        <input type="date" name="date_from" class="form-control" value="{{ date_from or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label>Date To</label>
+        <input type="date" name="date_to" class="form-control" value="{{ date_to or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label>Class</label>
+        <select name="class_id" class="form-select">
+          <option value="">All Classes</option>
+          {% for c in classes %}
+          <option value="{{ c.class_id }}" {% if class_id == c.class_id %}selected{% endif %}>{{ c.class_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-primary">Generate</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>PNR</th>
+        <th>Train</th>
+        <th>Date</th>
+        <th>Class</th>
+        <th>Passengers</th>
+        <th>Fare</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.pnr }}</td>
+        <td>{{ r.train_number }} {{ r.train_name }}</td>
+        <td>{{ r.departure_date }}</td>
+        <td>{{ r.class_name }}</td>
+        <td>{{ r.passenger_count }}</td>
+        <td>₹{{ r.total_fare }}</td>
+        <td>{{ r.status }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center">No bookings found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

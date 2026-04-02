@@ -1,0 +1,337 @@
+# Implementation Plan: Railway Reservation and Availability Engine
+
+## Overview
+
+Implement a Flask + MySQL web application for railway reservations. All data access uses raw SQL via SQLAlchemy `text()`. Tasks are ordered so each step builds on the previous, ending with full integration. The stack is Python/Flask, MySQL 8.0+, PyMySQL, Bootstrap 5, and Jinja2.
+
+## Tasks
+
+- [x] 1. Project setup and dependencies
+  - Create `requirements.txt` with Flask, Flask-Session, SQLAlchemy, PyMySQL, bcrypt, Hypothesis, pytest, pytest-flask
+  - Populate `app/config.py` with `DevelopmentConfig` and `ProductionConfig` classes (SQLALCHEMY_DATABASE_URI using PyMySQL, SECRET_KEY, SESSION_TYPE)
+  - Populate `app/extensions.py` to initialise the SQLAlchemy `db` object
+  - Wire `app/__init__.py` to create the Flask app, load config, init extensions, and register blueprints
+  - _Requirements: 11.1_
+
+- [x] 2. MySQL schema DDL
+  - [x] 2.1 Write `app/db/sql/schema.sql` with all CREATE TABLE statements
+    - Tables: `users`, `stations`, `routes`, `route_stops`, `trains`, `coach_classes`, `seats`, `schedules`, `bookings`, `booking_passengers`, `booking_seats`
+    - Include all PKs, FKs, UNIQUE constraints, indexes, `ENGINE=InnoDB`, `DEFAULT CHARSET=utf8mb4`
+    - _Requirements: 11.2_
+  - [x] 2.2 Write property test for station code uniqueness (Property 5)
+    - **Property 5: Station Code Uniqueness**
+    - **Validates: Requirements 2.1**
+
+- [x] 3. Database seeder
+  - Write `app/db/seeders/seed.sql` with raw MySQL INSERTs
+  - Include at least 10 stations, 5 routes, 8 trains with coach classes and seats, schedules, 100 sample bookings
+  - _Requirements: 11.8_
+
+- [x] 4. Utility modules
+  - [x] 4.1 Implement `app/utils/sql_loader.py`
+    - `load_sql(filename)` reads a `.sql` file from `app/db/sql/` and returns the query string
+    - _Requirements: 11.4_
+  - [x] 4.2 Implement `app/utils/pnr_generator.py`
+    - `generate_pnr()` returns a unique 10-character alphanumeric string
+    - _Requirements: 6.2_
+  - [x] 4.3 Write property test for PNR uniqueness (Property 19)
+    - **Property 19: PNR Uniqueness**
+    - **Validates: Requirements 6.2**
+  - [x] 4.4 Implement `app/utils/decorators.py`
+    - `@login_required` redirects unauthenticated users to `/auth/login`
+    - `@admin_required` redirects non-admin sessions to login with 403
+    - _Requirements: 1.7_
+  - [x] 4.5 Write property test for role-based access enforcement (Property 4)
+    - **Property 4: Role-Based Access Enforcement**
+    - **Validates: Requirements 1.7**
+
+- [x] 5. Auth service and routes
+  - [x] 5.1 Implement `app/services/auth_service.py`
+    - `register_user(full_name, email, phone, password)`: bcrypt-hash password, INSERT via `text()`, catch `IntegrityError` for duplicate email
+    - `login_user(email, password)`: SELECT via `text()`, verify bcrypt hash, return user dict or None
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+  - [x] 5.2 Write property test for credential round-trip (Property 1)
+    - **Property 1: Credential Round-Trip**
+    - **Validates: Requirements 1.2, 1.3**
+  - [x] 5.3 Write property test for no duplicate users (Property 2)
+    - **Property 2: No Duplicate Users**
+    - **Validates: Requirements 1.4**
+  - [x] 5.4 Implement `app/routes/auth_routes.py` as `auth_bp` Blueprint (prefix `/auth`)
+    - GET/POST `/auth/login`, GET/POST `/auth/register`, POST `/auth/logout`
+    - On login success: set `session['user_id']`, `session['role']`, redirect to dashboard
+    - On logout: `session.clear()`, redirect to login
+    - _Requirements: 1.5, 1.6_
+  - [x] 5.5 Write property test for session invalidation on logout (Property 3)
+    - **Property 3: Session Invalidation on Logout**
+    - **Validates: Requirements 1.6**
+  - [x] 5.6 Write unit tests in `tests/test_auth.py`
+    - Test register success, duplicate email error, login success, wrong password, logout clears session
+    - _Requirements: 1.1–1.7_
+
+- [x] 6. Checkpoint — ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 7. Admin service and routes — stations and routes
+  - [x] 7.1 Implement station and route methods in `app/services/admin_service.py`
+    - `get_all_stations()`, `create_station(code, name, city)`, `delete_station(station_id)`
+    - `get_all_routes()`, `create_route(name, origin_id, terminal_id, stops[])` — single transaction with one INSERT for route + one INSERT per stop
+    - `update_route_stop(stop_id, distance_km, arrival_offset, departure_offset)`
+    - Catch FK constraint error on `delete_station` and raise descriptive exception
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+  - [x] 7.2 Write property test for route creation atomicity (Property 7)
+    - **Property 7: Route Creation Atomicity**
+    - **Validates: Requirements 2.3**
+  - [x] 7.3 Write property test for route stop sequence invariant (Property 6)
+    - **Property 6: Route Stop Sequence Invariant**
+    - **Validates: Requirements 2.2**
+  - [x] 7.4 Write property test for route stop update round-trip (Property 8)
+    - **Property 8: Route Stop Update Round-Trip**
+    - **Validates: Requirements 2.4**
+  - [x] 7.5 Write property test for station deletion rejection when referenced (Property 9)
+    - **Property 9: Station Deletion Rejection When Referenced**
+    - **Validates: Requirements 2.5**
+  - [x] 7.6 Implement station/route admin routes in `app/routes/admin_routes.py` as `admin_bp` (prefix `/admin`)
+    - GET/POST `/admin/stations`, DELETE `/admin/stations/<id>`
+    - GET/POST `/admin/routes`, GET/POST `/admin/routes/<id>/stops`
+    - All routes protected by `@admin_required`
+    - _Requirements: 2.1–2.5_
+
+- [x] 8. Admin service and routes — trains and schedules
+  - [x] 8.1 Implement train and schedule methods in `app/services/admin_service.py`
+    - `create_train(train_number, train_name, route_id, coach_classes[])`: single transaction inserting trains, coach_classes, and seats rows
+    - `get_all_trains()`, `get_all_schedules()`
+    - `create_schedule(train_id, departure_date, departure_time)`: INSERT with UNIQUE constraint guard
+    - `cancel_schedule(schedule_id)`: UPDATE schedules status + UPDATE all associated bookings to Cancelled in one transaction
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+  - [x] 8.2 Write property test for train creation atomicity and seat count invariant (Property 10)
+    - **Property 10: Train Creation Atomicity and Seat Count Invariant**
+    - **Validates: Requirements 3.2**
+  - [x] 8.3 Write property test for schedule cancellation cascades to all bookings (Property 11)
+    - **Property 11: Schedule Cancellation Cascades to All Bookings**
+    - **Validates: Requirements 3.4**
+  - [x] 8.4 Write property test for no duplicate schedules (Property 12)
+    - **Property 12: No Duplicate Schedules for Same Train and Date**
+    - **Validates: Requirements 3.5**
+  - [x] 8.5 Add train and schedule admin routes to `admin_bp`
+    - GET/POST `/admin/trains`, GET/POST `/admin/schedules`, POST `/admin/schedules/<id>/cancel`
+    - _Requirements: 3.1–3.5_
+  - [x] 8.6 Write unit tests in `tests/test_admin.py`
+    - Test station CRUD, route creation transaction, train creation seat count, schedule cancellation cascade, duplicate schedule rejection
+    - _Requirements: 2.1–3.5_
+
+- [x] 9. Checkpoint — ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 10. Availability engine — SQL query files and service
+  - [x] 10.1 Write `app/db/sql/search_trains.sql`
+    - JOIN-based query across route_stops (src + dst), trains, schedules, coach_classes with LEFT JOIN subquery for confirmed booking counts
+    - WHERE src.stop_sequence < dst.stop_sequence, ORDER BY departure_time ASC
+    - _Requirements: 4.1, 4.2, 4.3, 4.5_
+  - [x] 10.2 Write `app/db/sql/seat_map.sql`
+    - LEFT JOIN seats → booking_seats → bookings filtered by schedule_id and status IN ('Confirmed','Waitlisted')
+    - CASE expression for seat_status
+    - _Requirements: 5.1, 5.2_
+  - [x] 10.3 Write `app/db/sql/calculate_fare.sql`
+    - Compute (dst.distance_from_origin_km - src.distance_from_origin_km) * cc.fare_per_km
+    - _Requirements: 6.3_
+  - [x] 10.4 Implement `app/services/availability_engine.py`
+    - `search_trains(source_station_id, dest_station_id, travel_date)`: load and execute `search_trains.sql`, return list of result dicts
+    - `get_seat_map(schedule_id, class_id)`: load and execute `seat_map.sql`, return list of seat dicts
+    - `calculate_fare(source_stop_id, dest_stop_id, class_id)`: load and execute `calculate_fare.sql`, return Decimal
+    - _Requirements: 4.1–4.5, 5.1–5.5, 6.3_
+  - [x] 10.5 Write property test for search result completeness and availability arithmetic (Property 13)
+    - **Property 13: Search Result Completeness and Availability Arithmetic**
+    - **Validates: Requirements 4.1, 4.2, 4.3**
+  - [x] 10.6 Write property test for search results ordered by departure time (Property 14)
+    - **Property 14: Search Results Ordered by Departure Time**
+    - **Validates: Requirements 4.5**
+  - [x] 10.7 Write property test for seat map completeness (Property 15)
+    - **Property 15: Seat Map Completeness**
+    - **Validates: Requirements 5.1**
+  - [x] 10.8 Write property test for fare calculation correctness (Property 20)
+    - **Property 20: Fare Calculation Correctness**
+    - **Validates: Requirements 6.3**
+  - [x] 10.9 Write unit tests in `tests/test_availability.py`
+    - Test search returns correct trains, available_seats arithmetic, empty result for no match, seat map statuses, fare calculation
+    - _Requirements: 4.1–5.5, 6.3_
+
+- [x] 11. Booking service and routes
+  - [x] 11.1 Write `app/db/sql/create_booking.sql` (inline transaction steps as comments; actual SQL executed programmatically)
+    - Document SELECT ... FOR UPDATE pattern, INSERT bookings, INSERT booking_passengers, INSERT booking_seats
+    - _Requirements: 6.1, 6.4, 11.5, 11.7_
+  - [x] 11.2 Implement `app/services/booking_service.py`
+    - `create_booking(user_id, schedule_id, class_id, source_stop_id, dest_stop_id, passengers[], seat_ids[])`:
+      - BEGIN transaction, SELECT seats FOR UPDATE, re-check availability
+      - If seats available: INSERT bookings (with generated PNR), INSERT booking_passengers, INSERT booking_seats, COMMIT
+      - If class full: INSERT as Waitlisted with next waitlist_position, COMMIT
+      - On any exception: ROLLBACK, re-raise
+    - `get_booking_by_pnr(pnr)`: raw SQL SELECT with JOINs across all relevant tables
+    - `get_booking_history(user_id)`: raw SQL SELECT filtered by user_id, ORDER BY booked_at DESC
+    - _Requirements: 6.1–6.6, 7.1–7.4_
+  - [x] 11.3 Write property test for no double-booking under concurrency (Property 16)
+    - **Property 16: No Double-Booking Under Concurrency**
+    - **Validates: Requirements 5.4**
+  - [x] 11.4 Write property test for waitlist offered when class is full (Property 17)
+    - **Property 17: Waitlist Offered When Class Is Full**
+    - **Validates: Requirements 5.5**
+  - [x] 11.5 Write property test for booking atomicity (Property 18)
+    - **Property 18: Booking Atomicity**
+    - **Validates: Requirements 6.1, 6.4, 6.5**
+  - [x] 11.6 Write property test for PNR lookup returns complete data (Property 21)
+    - **Property 21: PNR Lookup Returns Complete Data**
+    - **Validates: Requirements 7.1, 7.2**
+  - [x] 11.7 Write property test for booking history filtered by user (Property 22)
+    - **Property 22: Booking History Filtered by User**
+    - **Validates: Requirements 7.3**
+  - [x] 11.8 Write property test for booking history ordered by date descending (Property 23)
+    - **Property 23: Booking History Ordered by Date Descending**
+    - **Validates: Requirements 7.4**
+  - [x] 11.9 Implement booking routes in `app/routes/user_routes.py` as `user_bp` (prefix `/`)
+    - GET `/`, GET/POST `/search`, GET `/api/trains/search` (JSON), GET `/trains/<schedule_id>/seats`, GET `/api/seats/<schedule_id>/<class_id>` (JSON)
+    - GET `/book/<schedule_id>/<class_id>`, POST `/book`, GET `/booking/<pnr>`
+    - GET `/pnr`, POST `/pnr`, GET `/dashboard`
+    - All booking/dashboard routes protected by `@login_required`
+    - _Requirements: 4.1–7.4, 10.1–10.6_
+  - [x] 11.10 Write unit tests in `tests/test_booking.py`
+    - Test booking transaction success, PNR uniqueness, fare calculation, waitlist on full class, booking failure rollback, PNR lookup, booking history order
+    - _Requirements: 6.1–7.4_
+
+- [x] 12. Checkpoint — ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 13. Cancellation service
+  - [x] 13.1 Write `app/db/sql/cancel_booking.sql`
+    - CASE/DATEDIFF refund computation, UPDATE bookings to Cancelled, DELETE booking_seats, SELECT first waitlisted booking, UPDATE promoted booking, INSERT booking_seats for promoted booking
+    - _Requirements: 8.1, 8.2, 8.3, 11.6_
+  - [x] 13.2 Implement `app/services/cancellation_service.py`
+    - `cancel_booking(booking_id, user_id)`:
+      - Verify booking belongs to user and departure has not passed (raise error if past)
+      - BEGIN transaction, execute cancel_booking.sql steps, COMMIT or ROLLBACK
+      - Return dict with refund_amount and promoted_booking_id (if any)
+    - _Requirements: 8.1–8.4_
+  - [x] 13.3 Write property test for cancellation atomicity and state invariant (Property 24)
+    - **Property 24: Cancellation Atomicity and State Invariant**
+    - **Validates: Requirements 8.1**
+  - [x] 13.4 Write property test for refund calculation correctness (Property 25)
+    - **Property 25: Refund Calculation Correctness**
+    - **Validates: Requirements 8.2**
+  - [x] 13.5 Write property test for waitlist promotion on cancellation (Property 26)
+    - **Property 26: Waitlist Promotion on Cancellation**
+    - **Validates: Requirements 8.3**
+  - [x] 13.6 Write property test for post-departure cancellation rejection (Property 27)
+    - **Property 27: Post-Departure Cancellation Rejection**
+    - **Validates: Requirements 8.4**
+  - [x] 13.7 Add POST `/cancel/<booking_id>` route to `user_bp`
+    - Protected by `@login_required`, calls `CancellationService.cancel_booking`, flashes result
+    - _Requirements: 8.1–8.4_
+  - [x] 13.8 Write unit tests in `tests/test_cancellation.py`
+    - Test refund >24h, refund ≤24h, waitlist promotion, post-departure rejection, cancellation atomicity
+    - _Requirements: 8.1–8.4_
+
+- [x] 14. Report service and admin dashboard
+  - [x] 14.1 Write `app/db/sql/dashboard_stats.sql`
+    - Four scalar subqueries: bookings_today, revenue_today, total_trains, total_passengers
+    - _Requirements: 9.1_
+  - [x] 14.2 Write `app/db/sql/occupancy_report.sql`
+    - JOIN schedules → trains → coach_classes → bookings, GROUP BY, ROUND occupancy_pct, ORDER BY occupancy_pct DESC
+    - _Requirements: 9.3, 9.4_
+  - [x] 14.3 Write `app/db/sql/revenue_report.sql`
+    - GROUP BY class_name and date range, SUM(total_fare) for confirmed bookings
+    - _Requirements: 9.5_
+  - [x] 14.4 Implement `app/services/report_service.py`
+    - `get_dashboard_stats()`: execute dashboard_stats.sql, return dict
+    - `get_booking_report(train_id, date_from, date_to, class_id)`: dynamically build WHERE clauses, execute via `text()`
+    - `get_occupancy_report()`: execute occupancy_report.sql
+    - `get_revenue_report(date_from, date_to, class_id)`: execute revenue_report.sql with filters
+    - _Requirements: 9.1–9.5_
+  - [x] 14.5 Write property test for dashboard stats correctness (Property 28)
+    - **Property 28: Dashboard Stats Correctness**
+    - **Validates: Requirements 9.1**
+  - [x] 14.6 Write property test for booking report filter correctness (Property 29)
+    - **Property 29: Booking Report Filter Correctness**
+    - **Validates: Requirements 9.2**
+  - [x] 14.7 Write property test for occupancy report arithmetic and ordering (Property 30)
+    - **Property 30: Occupancy Report Arithmetic and Ordering**
+    - **Validates: Requirements 9.3, 9.4**
+  - [x] 14.8 Write property test for revenue report arithmetic (Property 31)
+    - **Property 31: Revenue Report Arithmetic**
+    - **Validates: Requirements 9.5**
+  - [x] 14.9 Add report routes to `admin_bp`
+    - GET `/admin/dashboard`, GET `/admin/reports/bookings`, GET `/admin/reports/occupancy`, GET `/admin/reports/revenue`
+    - _Requirements: 9.1–9.5_
+  - [x] 14.10 Write unit tests in `tests/test_reports.py`
+    - Test dashboard aggregates, booking report filter, occupancy arithmetic, revenue grouping
+    - _Requirements: 9.1–9.5_
+
+- [x] 15. Checkpoint — ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 16. Jinja2 templates — base layout and auth pages
+  - [x] 16.1 Create `app/templates/layouts/base.html`
+    - Bootstrap 5 CDN, responsive navbar (brand, login/register or user menu), flash messages block, content block, footer
+    - _Requirements: 10.1, 10.2, 10.3_
+  - [x] 16.2 Create `app/templates/auth/login.html` and `app/templates/auth/register.html`
+    - Extend base.html, Bootstrap form components, client-side required-field validation
+    - _Requirements: 10.1, 10.2_
+
+- [x] 17. Jinja2 templates — user-facing pages
+  - [x] 17.1 Create `app/templates/user/home.html`
+    - Search form (source, destination, date, class dropdowns), triggers `search.js` fetch
+    - _Requirements: 10.1, 10.4_
+  - [x] 17.2 Create `app/templates/user/search_results.html`
+    - Container div populated by `search.js`; loading spinner; "No trains available" alert
+    - _Requirements: 10.4_
+  - [x] 17.3 Create `app/templates/user/seat_map.html`
+    - CSS grid of seat buttons populated by `seat_map.js`; green/red/yellow color coding
+    - _Requirements: 10.5_
+  - [x] 17.4 Create `app/templates/user/booking_form.html`
+    - Passenger details form (name, age, gender per passenger), hidden seat_id inputs, fare display
+    - _Requirements: 10.1_
+  - [x] 17.5 Create `app/templates/user/booking_confirm.html`
+    - PNR, train details, passenger list, seat numbers, fare breakdown; `@media print` section hiding nav/footer
+    - _Requirements: 10.6_
+  - [x] 17.6 Create `app/templates/user/pnr_status.html` and `app/templates/user/dashboard.html`
+    - PNR lookup form + result display; booking history table with cancel buttons
+    - _Requirements: 10.1_
+
+- [x] 18. Jinja2 templates — admin pages
+  - [x] 18.1 Create `app/templates/admin/dashboard.html`
+    - Four stat cards (bookings today, revenue today, total trains, total passengers)
+    - _Requirements: 9.1, 10.1_
+  - [x] 18.2 Create `app/templates/admin/stations.html`, `routes.html`, `trains.html`, `schedules.html`
+    - List tables + add forms for each entity; delete/cancel buttons with confirmation
+    - _Requirements: 2.1–3.5, 10.1_
+  - [x] 18.3 Create `app/templates/admin/reports/bookings.html`, `occupancy.html`, `revenue.html`
+    - Filter forms + result tables for each report type
+    - _Requirements: 9.2–9.5, 10.1_
+
+- [x] 19. Static assets
+  - [x] 19.1 Create `app/static/css/style.css`
+    - Seat map CSS grid layout, available/booked/waitlisted color classes, `@media print` rules hiding nav/footer
+    - _Requirements: 10.5, 10.6_
+  - [x] 19.2 Create `app/static/js/search.js`
+    - On form submit: show loading spinner, `fetch('/api/trains/search?...')`, render result rows into DOM, hide spinner, show "No trains available" if empty
+    - _Requirements: 10.4_
+  - [x] 19.3 Create `app/static/js/seat_map.js`
+    - `fetch('/api/seats/<schedule_id>/<class_id>')`, render seat buttons with status classes, toggle selection on click, write selected seat IDs to hidden form inputs
+    - _Requirements: 10.5_
+
+- [x] 20. Test infrastructure and property-based test file
+  - [x] 20.1 Create `tests/conftest.py`
+    - Flask test client fixture, in-memory SQLite DB fixture with schema parity, helper fixtures for seeding users/trains/bookings
+    - _Requirements: 11.1–11.8_
+  - [x] 20.2 Create `tests/test_properties.py` with Hypothesis `@given` tests for all 31 properties
+    - Configure `settings(max_examples=100)` profile
+    - Each test tagged with `# Feature: railway-reservation-engine, Property N: <text>`
+    - _Requirements: 1.1–9.5_
+
+- [x] 21. Final checkpoint — ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+## Notes
+
+- Tasks marked with `*` are optional and can be skipped for a faster MVP
+- Each task references specific requirements for traceability
+- All SQL goes through `text()` with named bind parameters (`:param_name`) — no f-string interpolation
+- Property tests use Hypothesis with `max_examples=100`; unit tests use pytest-flask with an in-memory SQLite fixture
+- Checkpoints at tasks 6, 9, 12, 15, and 21 ensure incremental validation before moving to the next layer

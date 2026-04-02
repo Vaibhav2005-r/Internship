@@ -1,0 +1,16 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h2>Route Stops</h2>
+<form method="POST">
+  <input name="stop_id" placeholder="Stop ID" required>
+  <input name="distance_km" placeholder="Distance (km)" required>
+  <input name="arrival_offset" placeholder="Arrival Offset (min)" required>
+  <input name="departure_offset" placeholder="Departure Offset (min)" required>
+  <button type="submit">Update Stop</button>
+</form>
+<ul>
+{% for stop in stops %}
+  <li>Seq {{ stop.stop_sequence }}: {{ stop.station_name }} — {{ stop.distance_from_origin_km }} km</li>
+{% endfor %}
+</ul>
+{% endblock %}

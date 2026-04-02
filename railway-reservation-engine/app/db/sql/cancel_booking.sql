@@ -1,0 +1,73 @@
+-- =============================================================================
+-- Cancellation Transaction Documentation
+-- All steps are executed programmatically in CancellationService.cancel_booking()
+-- within a single database transaction.
+-- =============================================================================
+
+-- Step 1: Fetch the booking to verify ownership and compute refund
+-- Joins schedules to get departure_date + departure_time for the 24-hour check.
+-- SELECT
+--     b.booking_id,
+--     b.user_id,
+--     b.schedule_id,
+--     b.class_id,
+--     b.total_fare,
+--     b.status,
+--     s.departure_date,
+--     s.departure_time,
+--     CASE
+--         WHEN TIMESTAMPDIFF(HOUR,
+--                            NOW(),
+--                            TIMESTAMP(s.departure_date, s.departure_time)) > 24
+--             THEN ROUND(b.total_fare * 0.90, 2)
+--         ELSE
+--             ROUND(b.total_fare * 0.50, 2)
+--     END AS refund_amount
+-- FROM bookings b
+-- JOIN schedules s ON s.schedule_id = b.schedule_id
+-- WHERE b.booking_id = :booking_id;
+--
+-- NOTE: DATEDIFF(s.departure_date, CURDATE()) is used per Requirement 11.6 for
+-- day-level checks; TIMESTAMPDIFF(HOUR, ...) is used here for the precise 24-hour
+-- boundary required by the cancellation policy (Requirement 8.2).
+
+-- Step 2: Update the booking status to Cancelled
+-- The refund_amount computed in Step 1 is returned to the service layer.
+-- UPDATE bookings
+-- SET    status     = 'Cancelled'
+-- WHERE  booking_id = :booking_id;
+
+-- Step 3: Delete the booking_seats rows for the cancelled booking
+-- (frees the physical seats so they appear Available again)
+-- DELETE FROM booking_seats
+-- WHERE  booking_id = :booking_id;
+
+-- Step 4: Find the first Waitlisted booking for the same schedule + class
+-- ORDER BY waitlist_position ASC so the earliest queued passenger is promoted.
+-- SELECT booking_id,
+--        user_id,
+--        schedule_id,
+--        class_id,
+--        waitlist_position
+-- FROM   bookings
+-- WHERE  schedule_id = :schedule_id
+--   AND  class_id    = :class_id
+--   AND  status      = 'Waitlisted'
+-- ORDER  BY waitlist_position ASC
+-- LIMIT  1;
+
+-- Step 5: Promote the first Waitlisted booking to Confirmed
+-- (only executed when Step 4 returns a row)
+-- UPDATE bookings
+-- SET    status            = 'Confirmed',
+--        waitlist_position = NULL
+-- WHERE  booking_id        = :promoted_booking_id;
+
+-- Step 6: Assign seats to the promoted booking
+-- One INSERT per seat freed by the cancellation in Step 3.
+-- (only executed when Step 4 returns a row)
+-- INSERT INTO booking_seats (booking_id, seat_id)
+-- VALUES (:promoted_booking_id, :seat_id);
+
+-- On success: COMMIT
+-- On any exception: ROLLBACK

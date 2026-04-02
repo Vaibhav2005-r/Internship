@@ -1,0 +1,9 @@
+Flask
+Flask-Session
+SQLAlchemy
+Flask-SQLAlchemy
+PyMySQL
+bcrypt
+Hypothesis
+pytest
+pytest-flask

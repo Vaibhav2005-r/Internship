@@ -1,0 +1,63 @@
+{% extends "layouts/base.html" %}
+{% block title %}Admin Dashboard — Railway Engine{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-white bg-primary shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Bookings Today</h6>
+        <h2>{{ stats.bookings_today if stats else 0 }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-success shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Revenue Today</h6>
+        <h2>₹{{ "%.0f"|format((stats.revenue_today if stats else 0)|float) }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-info shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Active Trains</h6>
+        <h2>{{ stats.total_trains if stats else 0 }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-warning shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Passengers</h6>
+        <h2>{{ stats.total_passengers if stats else 0 }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <a href="/admin/stations" class="btn btn-outline-primary w-100 py-3">
+      <i class="bi bi-geo-alt-fill d-block fs-3 mb-1"></i>Stations
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="/admin/routes" class="btn btn-outline-secondary w-100 py-3">
+      <i class="bi bi-signpost-split d-block fs-3 mb-1"></i>Routes
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="/admin/trains" class="btn btn-outline-success w-100 py-3">
+      <i class="bi bi-train-front d-block fs-3 mb-1"></i>Trains
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="/admin/schedules" class="btn btn-outline-danger w-100 py-3">
+      <i class="bi bi-calendar-event d-block fs-3 mb-1"></i>Schedules
+    </a>
+  </div>
+</div>
+{% endblock %}

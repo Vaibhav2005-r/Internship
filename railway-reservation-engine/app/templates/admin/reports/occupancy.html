@@ -1,0 +1,33 @@
+{% extends "layouts/base.html" %}
+{% block title %}Occupancy Report — Administration{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-bar-chart me-2"></i>Occupancy Report</h4>
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Train</th>
+        <th>Departure Date</th>
+        <th>Class</th>
+        <th>Total Seats</th>
+        <th>Confirmed</th>
+        <th>Occupancy %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.train_number }} {{ r.train_name }}</td>
+        <td>{{ r.departure_date }}</td>
+        <td>{{ r.class_name }}</td>
+        <td>{{ r.total_seats }}</td>
+        <td>{{ r.confirmed_bookings }}</td>
+        <td>{{ r.occupancy_pct }}%</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center">No schedules found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

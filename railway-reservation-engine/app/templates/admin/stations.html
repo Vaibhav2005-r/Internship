@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h2>Manage Stations</h2>
+<form method="POST">
+  <input name="code" placeholder="Code" required>
+  <input name="name" placeholder="Name" required>
+  <input name="city" placeholder="City" required>
+  <button type="submit">Add Station</button>
+</form>
+<ul>
+{% for s in stations %}
+  <li>{{ s.station_code }} — {{ s.station_name }}, {{ s.city }}
+    <form method="POST" action="/admin/stations/{{ s.station_id }}" style="display:inline">
+      <input type="hidden" name="_method" value="DELETE">
+      <button type="submit">Delete</button>
+    </form>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}
