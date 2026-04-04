@@ -265,9 +265,9 @@ h1, h2, h3, h4, h5, h6 {
   background-color: #eff6ff;
 }
 
-.seat-btn.available  { background-color: #ffffff; color: #0f172a; border-color: #cbd5e1; }
-.seat-btn.booked     { background-color: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; cursor: not-allowed; }
-.seat-btn.waitlisted { background-color: #fffbeb; color: #d97706; border-color: #fde68a; cursor: not-allowed; }
+.seat-btn.available  { background-color: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+.seat-btn.booked     { background-color: #fef2f2; color: #991b1b; border-color: #fecaca; cursor: not-allowed; }
+.seat-btn.waitlisted { background-color: #fffbeb; color: #92400e; border-color: #fde68a; cursor: not-allowed; }
 .seat-btn.selected   { background-color: var(--primary); color: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2); }
 
 /* -----------------------------------------------------------
